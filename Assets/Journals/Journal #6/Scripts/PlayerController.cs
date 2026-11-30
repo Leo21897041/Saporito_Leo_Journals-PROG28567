@@ -13,35 +13,28 @@ public class PlayerController : MonoBehaviour
 
     [Header("Speed")]
     public float moveSpeed;
-/*    public float maxSpeed;
-    public Vector2 velocity;
-
-    [Header("Acceleration")]
-    public float acceleration;
-    public float accelerationTime;
-
-    [Header("Deceleration")]
-    public float deceleration;
-    public float decelerationTime;*/
 
     [Header("Player State")]
-    public LayerMask layer;
     public float lookDirection;
-    public float belowPlayer;
     private bool isMoving;
-    private bool isGrounded;
     public enum FacingDirection
     {
         left, right
     }
+
+    [Header("Ground Check")]
+    public float groundCheckOffset;
+    public Vector2 groundCheckSize;
+    public LayerMask groundCheckMask;
+    private bool isGrounded;
 
     [Header("Jumping")]
     public float apexHeight;
     public float apexTime;
     public float jumpVelocity;
     public float gravity;
-    public bool doubleJump;
-
+    public float coyoteTimerProgress;
+    public float coyoteTime;
 
     void Start()
     {
@@ -82,6 +75,18 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = new Vector2(playerInput.x * moveSpeed, rb.linearVelocity.y);
     }
 
+    private void Update()
+    {
+        if (!isGrounded && coyoteTimerProgress <= coyoteTime)
+        {
+            coyoteTimerProgress += Time.deltaTime;
+        }
+        if (isGrounded)
+        {
+            coyoteTimerProgress = 0f;
+        }
+    }
+
     public bool IsWalking()
     {
         isMoving = directionalInput.x != 0f;
@@ -105,14 +110,14 @@ public class PlayerController : MonoBehaviour
 
     public bool IsGrounded()
     {
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, bc.bounds.extents.y + belowPlayer, layer);
+        isGrounded = Physics2D.OverlapBox(transform.position + Vector3.down * groundCheckOffset, groundCheckSize, 0, groundCheckMask);
 
+        /*RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, bc.bounds.extents.y + belowPlayer, layer);
+        isGrounded = hit.collider != null;*/
         /*        print(hit.collider);
         print(bc.bounds.extents.y + belowPlayer);
 
         Debug.DrawRay(transform.position, Vector2.down * (bc.bounds.extents.y + belowPlayer), Color.magenta);*/
-        
-        isGrounded = hit.collider != null;
 
         return isGrounded;
     }
@@ -137,12 +142,12 @@ public class PlayerController : MonoBehaviour
     }
     public void OnJump(InputAction.CallbackContext context)
     {
-        if (context.performed && isGrounded || context.performed && doubleJump)
+        if (context.performed && isGrounded || context.performed && coyoteTimerProgress <= coyoteTime)
         {
-            JumpMechanic();
+            Jump();
         }
     }
-    public void JumpMechanic()
+    public void Jump()
     {
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y - jumpVelocity * gravity);
     }
