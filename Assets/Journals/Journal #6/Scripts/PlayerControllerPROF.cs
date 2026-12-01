@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerController;
 using static UnityEditor.Experimental.GraphView.GraphView;
+using System;
 
 public class PlayerControllerPROF : MonoBehaviour
 {
@@ -10,6 +11,11 @@ public class PlayerControllerPROF : MonoBehaviour
     {
         left, right
     }    
+    public enum CharacterState
+    {
+        idle, walking, jumping, dead
+    }
+
     [Header("References")]
     public Rigidbody2D body2D;
 
@@ -27,6 +33,8 @@ public class PlayerControllerPROF : MonoBehaviour
     public Vector2 groundCheckSize;
     public LayerMask groundCheckMask;
 
+    public Action OnStateChanged;
+
     private float acceleration;
     private float deceleration;
     private Vector2 velocity;
@@ -36,6 +44,7 @@ public class PlayerControllerPROF : MonoBehaviour
     private float terminalVelocity;
 
     private FacingDirection facingDirection = FacingDirection.left;
+    public CharacterState CurrentState { get; private set; } = CharacterState.idle;
     private bool isGrounded;
     private bool isJumping;
 
@@ -59,6 +68,8 @@ public class PlayerControllerPROF : MonoBehaviour
     {
         CheckForGround();
 
+        if(CurrentState == CharacterState.dead) { return; }
+
         Vector2 playerInput = new ();
 
         if (keyboard.aKey.isPressed)
@@ -71,6 +82,13 @@ public class PlayerControllerPROF : MonoBehaviour
             playerInput.x += 1;
             facingDirection = FacingDirection.right;
         }
+
+        if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking)
+            ChangeState(CharacterState.walking);
+        else if (isGrounded && CurrentState != CharacterState.idle)
+            ChangeState(CharacterState.idle);
+        else if(CurrentState != CharacterState.jumping)
+            ChangeState(CharacterState.jumping);
 
         if (keyboard.spaceKey.isPressed && isGrounded)
         {
@@ -122,7 +140,7 @@ public class PlayerControllerPROF : MonoBehaviour
     }
     public bool IsWalking()
     {
-        return velocity.x != 0f;
+        return CurrentState == CharacterState.walking;
     }
     public bool IsGrounded()
     {
@@ -131,6 +149,12 @@ public class PlayerControllerPROF : MonoBehaviour
     public FacingDirection GetFacingDirection()
     {
         return facingDirection;
+    }
+
+    private void ChangeState(CharacterState state)
+    {
+        CurrentState = state;
+        OnStateChanged?.Invoke();
     }
     private void OnDrawGizmos()
     {

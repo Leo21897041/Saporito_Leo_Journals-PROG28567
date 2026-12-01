@@ -21,7 +21,11 @@ public class PlayerController : MonoBehaviour
     {
         left, right
     }
-
+    public enum CharacterState
+    {
+        idle, walking, jumping, dead
+    }
+    public CharacterState CurrentState { get; private set; } = CharacterState.idle;
     [Header("Ground Check")]
     public float groundCheckOffset;
     public Vector2 groundCheckSize;
@@ -77,6 +81,15 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (CurrentState == CharacterState.dead) { return; }
+
+        if (isGrounded && directionalInput.x != 0f)
+            CurrentState = CharacterState.walking;
+        else if (isGrounded)
+            CurrentState = CharacterState.idle;
+        else
+            CurrentState = CharacterState.jumping;
+
         if (!isGrounded && coyoteTimerProgress <= coyoteTime)
         {
             coyoteTimerProgress += Time.deltaTime;
