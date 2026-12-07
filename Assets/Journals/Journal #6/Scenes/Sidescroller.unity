@@ -4308,6 +4308,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 15261802537146879, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: m_Offset.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2651619990518698157, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.51
@@ -4351,6 +4355,18 @@ PrefabInstance:
     - target: {fileID: 6260090152763992631, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
       propertyPath: m_Name
       value: PlayerPROF
+      objectReference: {fileID: 0}
+    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: dashSpeed
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: dashCooldown
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: dashDuration
+      value: 0.1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

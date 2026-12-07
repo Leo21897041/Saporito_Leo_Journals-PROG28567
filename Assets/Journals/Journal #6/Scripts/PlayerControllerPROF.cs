@@ -3,9 +3,11 @@ using UnityEngine.InputSystem;
 using static PlayerController;
 using static UnityEditor.Experimental.GraphView.GraphView;
 using System;
+using System.Collections;
 
 public class PlayerControllerPROF : MonoBehaviour
 {
+    #region
     //Debug.DrawRay(transform.position, Vector3.down * 1f, Color.red);
     public enum FacingDirection
     {
@@ -50,6 +52,16 @@ public class PlayerControllerPROF : MonoBehaviour
 
     private Keyboard keyboard;
 
+    #endregion
+
+    [Header("Dash")]
+    public float dashSpeed;
+    public float dashDuration;
+    private float dashProgress;
+    public float dashCooldown;
+    private Coroutine dashCoroutine;
+
+
     void Start()
     {
         body2D.gravityScale = 0f;
@@ -72,16 +84,27 @@ public class PlayerControllerPROF : MonoBehaviour
 
         Vector2 playerInput = new ();
 
-        if (keyboard.aKey.isPressed)
+        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
         {
             playerInput.x += -1;
             facingDirection = FacingDirection.left;
         }
-        if (keyboard.dKey.isPressed)
+        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
         {
             playerInput.x += 1;
             facingDirection = FacingDirection.right;
         }
+        if (keyboard.spaceKey.isPressed && isGrounded)
+        {
+            isJumping = true;
+        }
+
+        if (keyboard.leftShiftKey.wasPressedThisFrame && playerInput.x != 0f && dashCoroutine == null)
+        {
+            dashCoroutine = StartCoroutine(DashUpdate(playerInput.x));
+        }
+
+        #region
 
         if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking)
             ChangeState(CharacterState.walking);
@@ -90,10 +113,7 @@ public class PlayerControllerPROF : MonoBehaviour
         else if(CurrentState != CharacterState.jumping)
             ChangeState(CharacterState.jumping);
 
-        if (keyboard.spaceKey.isPressed && isGrounded)
-        {
-            isJumping = true;
-        }
+        #endregion
 
         MovementUpdate(playerInput);
     }
@@ -110,6 +130,7 @@ public class PlayerControllerPROF : MonoBehaviour
             velocity.x = Mathf.MoveTowards(velocity.x, 0f, deceleration * Time.deltaTime);
         }
     }
+
     private void FixedUpdate()
     {
         if (!isGrounded)
@@ -130,6 +151,23 @@ public class PlayerControllerPROF : MonoBehaviour
 
         body2D.linearVelocity = velocity;
     }
+    private IEnumerator DashUpdate(float playerInput)
+    {
+        while (dashProgress < dashDuration)
+        {
+            velocity = new Vector2(dashSpeed * playerInput, 0f);
+            dashProgress += Time.deltaTime;
+            
+            yield return null;
+        }
+
+        yield return new WaitForSeconds(dashCooldown);
+
+        dashProgress = 0f;
+        dashCoroutine = null;
+        yield return null;
+    }
+
     private void CheckForGround()
     {
         isGrounded = Physics2D.OverlapBox(
