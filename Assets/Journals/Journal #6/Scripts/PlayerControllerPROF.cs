@@ -176,7 +176,6 @@ public class PlayerControllerPROF : MonoBehaviour
         dashCoroutine = null;
         yield return null;
     }
-
     private void Jump()
     {
         if (isGrounded && jumpOne)

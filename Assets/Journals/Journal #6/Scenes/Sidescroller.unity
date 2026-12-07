@@ -4360,6 +4360,10 @@ PrefabInstance:
       propertyPath: jumpTwo
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: groundCheckSize.x
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
