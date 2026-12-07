@@ -15,7 +15,7 @@ public class PlayerControllerPROF : MonoBehaviour
     }
     public enum CharacterState
     {
-        idle, walking, jumping, dead
+        idle, walking, jumping, dead, downAttack
     }
 
     [Header("References")]
@@ -42,7 +42,6 @@ public class PlayerControllerPROF : MonoBehaviour
     private Vector2 velocity;
 
     private float gravity;
-    private float jumpVelocity;
     private float terminalVelocity;
 
     private FacingDirection facingDirection = FacingDirection.left;
@@ -60,12 +59,17 @@ public class PlayerControllerPROF : MonoBehaviour
     public float dashCooldown;
     private Coroutine dashCoroutine;
 
-    [Header("Double Jump")]
+    [Header("Jump & Double Jump")]
+    private bool isJumping;
+    private float jumpVelocity;
+    private bool jumpOne;
+    private bool jumpTwo;
 
-    public bool isJumping;
-    public bool jumpOne;
-    public bool jumpTwo;
-
+    [Header("Down Attack")]
+    public bool isDownAttack;
+    private float bounceVelocity;
+    public float apexHeightBounce = 3f;
+    public float apexTimeBounce = 0.5f;
     void Start()
     {
         body2D.gravityScale = 0f;
@@ -75,6 +79,7 @@ public class PlayerControllerPROF : MonoBehaviour
 
         gravity = -2 * apexHeight / (Mathf.Pow(apexTime, 2));
         jumpVelocity = 2 * apexHeight / apexTime;
+        bounceVelocity = 2 * apexHeightBounce / apexTimeBounce;
         terminalVelocity = -2 * jumpVelocity;
 
         keyboard = Keyboard.current;
@@ -113,33 +118,40 @@ public class PlayerControllerPROF : MonoBehaviour
             dashCoroutine = StartCoroutine(DashUpdate(playerInput.x));
         }
 
+        //Down Attack Input
+        if (keyboard.downArrowKey.isPressed && CurrentState == CharacterState.jumping)
+        {
+            isDownAttack = true;
+        }
+        else if(keyboard.downArrowKey.wasReleasedThisFrame)
+        {
+            isDownAttack = false;
+        }
         #region
 
-        if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking)
+        if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking && !isDownAttack)
+        {
             ChangeState(CharacterState.walking);
-        else if (isGrounded && CurrentState != CharacterState.idle)
+        }
+        else if (isGrounded && playerInput.x == 0f && CurrentState != CharacterState.idle && !isDownAttack)
+        {
             ChangeState(CharacterState.idle);
-        else if (CurrentState != CharacterState.jumping)
+        }
+        else if (isDownAttack && CurrentState != CharacterState.downAttack)
+        {
+            ChangeState(CharacterState.downAttack);
+        }
+        else if (!isGrounded && !isDownAttack && CurrentState != CharacterState.jumping)
+        {
             ChangeState(CharacterState.jumping);
+        }
 
         #endregion
 
         MovementUpdate(playerInput);
-    }
 
-    private void MovementUpdate(Vector2 playerInput)
-    {
-        if (playerInput.x != 0)
-        {
-            velocity.x += acceleration * playerInput.x * Time.deltaTime;
-            velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);
-        }
-        else
-        {
-            velocity.x = Mathf.MoveTowards(velocity.x, 0f, deceleration * Time.deltaTime);
-        }
+        print(CurrentState);
     }
-
     private void FixedUpdate()
     {
         if (!isGrounded)
@@ -152,13 +164,30 @@ public class PlayerControllerPROF : MonoBehaviour
             velocity.y = 0f;
         }
 
-        if (isJumping == true)
+        if (isJumping == true && !isDownAttack)
         {
             Jump();
             isJumping = false;
         }
 
+        if (isDownAttack && isGrounded)
+        {
+            DownAttack();
+        }
+
         body2D.linearVelocity = velocity;
+    }
+    private void MovementUpdate(Vector2 playerInput)
+    {
+        if (playerInput.x != 0)
+        {
+            velocity.x += acceleration * playerInput.x * Time.deltaTime;
+            velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);
+        }
+        else
+        {
+            velocity.x = Mathf.MoveTowards(velocity.x, 0f, deceleration * Time.deltaTime);
+        }
     }
     private IEnumerator DashUpdate(float playerInput)
     {
@@ -189,6 +218,11 @@ public class PlayerControllerPROF : MonoBehaviour
             velocity.y = jumpVelocity;
         }
     }
+    private void DownAttack()
+    {
+        velocity.y = bounceVelocity;
+    }
+    
     private void CheckForGround()
     {
         isGrounded = Physics2D.OverlapBox(

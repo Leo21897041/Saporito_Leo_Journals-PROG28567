@@ -4314,7 +4314,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2651619990518698157, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.29
+      value: -2.35
       objectReference: {fileID: 0}
     - target: {fileID: 2651619990518698157, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4348,21 +4348,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5349405006260648737, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 4795172702241575398, guid: 468c5591b0678654d9ba4bcc0475585e, type: 3}
     - target: {fileID: 6260090152763992631, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
       propertyPath: m_Name
       value: PlayerPROF
-      objectReference: {fileID: 0}
-    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
-      propertyPath: jumpOne
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
-      propertyPath: jumpTwo
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9004650923614722062, guid: 5c426a057fc4f8f43aee1b0946deef52, type: 3}
-      propertyPath: groundCheckSize.x
-      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
