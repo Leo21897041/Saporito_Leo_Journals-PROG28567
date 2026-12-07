@@ -12,7 +12,7 @@ public class PlayerControllerPROF : MonoBehaviour
     public enum FacingDirection
     {
         left, right
-    }    
+    }
     public enum CharacterState
     {
         idle, walking, jumping, dead
@@ -48,7 +48,6 @@ public class PlayerControllerPROF : MonoBehaviour
     private FacingDirection facingDirection = FacingDirection.left;
     public CharacterState CurrentState { get; private set; } = CharacterState.idle;
     private bool isGrounded;
-    private bool isJumping;
 
     private Keyboard keyboard;
 
@@ -61,6 +60,11 @@ public class PlayerControllerPROF : MonoBehaviour
     public float dashCooldown;
     private Coroutine dashCoroutine;
 
+    [Header("Double Jump")]
+
+    public bool isJumping;
+    public bool jumpOne;
+    public bool jumpTwo;
 
     void Start()
     {
@@ -69,7 +73,7 @@ public class PlayerControllerPROF : MonoBehaviour
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
 
-        gravity = -2 * apexHeight / (Mathf.Pow(apexTime,2));
+        gravity = -2 * apexHeight / (Mathf.Pow(apexTime, 2));
         jumpVelocity = 2 * apexHeight / apexTime;
         terminalVelocity = -2 * jumpVelocity;
 
@@ -79,10 +83,12 @@ public class PlayerControllerPROF : MonoBehaviour
     void Update()
     {
         CheckForGround();
+        TouchedGround();
 
-        if(CurrentState == CharacterState.dead) { return; }
+        if (CurrentState == CharacterState.dead) { return; }
 
-        Vector2 playerInput = new ();
+        //Move Input
+        Vector2 playerInput = new();
 
         if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
         {
@@ -94,11 +100,14 @@ public class PlayerControllerPROF : MonoBehaviour
             playerInput.x += 1;
             facingDirection = FacingDirection.right;
         }
-        if (keyboard.spaceKey.isPressed && isGrounded)
+
+        //Jump Input
+        if (keyboard.spaceKey.wasPressedThisFrame)
         {
-            isJumping = true;
+            isJumping = true;            
         }
 
+        //Dash Input
         if (keyboard.leftShiftKey.wasPressedThisFrame && playerInput.x != 0f && dashCoroutine == null)
         {
             dashCoroutine = StartCoroutine(DashUpdate(playerInput.x));
@@ -110,7 +119,7 @@ public class PlayerControllerPROF : MonoBehaviour
             ChangeState(CharacterState.walking);
         else if (isGrounded && CurrentState != CharacterState.idle)
             ChangeState(CharacterState.idle);
-        else if(CurrentState != CharacterState.jumping)
+        else if (CurrentState != CharacterState.jumping)
             ChangeState(CharacterState.jumping);
 
         #endregion
@@ -138,15 +147,15 @@ public class PlayerControllerPROF : MonoBehaviour
             velocity.y += gravity * Time.deltaTime;
             velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);
         }
-        else 
+        else
         {
             velocity.y = 0f;
         }
 
-        if (isJumping)
+        if (isJumping == true)
         {
+            Jump();
             isJumping = false;
-            velocity.y = jumpVelocity;
         }
 
         body2D.linearVelocity = velocity;
@@ -157,7 +166,7 @@ public class PlayerControllerPROF : MonoBehaviour
         {
             velocity = new Vector2(dashSpeed * playerInput, 0f);
             dashProgress += Time.deltaTime;
-            
+
             yield return null;
         }
 
@@ -168,6 +177,19 @@ public class PlayerControllerPROF : MonoBehaviour
         yield return null;
     }
 
+    private void Jump()
+    {
+        if (isGrounded && jumpOne)
+        {
+            jumpOne = false;
+            velocity.y = jumpVelocity;
+        }
+        else if (!isGrounded && jumpTwo)
+        {
+            jumpTwo = false;
+            velocity.y = jumpVelocity;
+        }
+    }
     private void CheckForGround()
     {
         isGrounded = Physics2D.OverlapBox(
@@ -175,6 +197,14 @@ public class PlayerControllerPROF : MonoBehaviour
             groundCheckSize,
             0,
             groundCheckMask);
+    }
+    private void TouchedGround()
+    {
+        if (isGrounded)
+        {
+            jumpOne = true;
+            jumpTwo = true;
+        }
     }
     public bool IsWalking()
     {
@@ -188,7 +218,6 @@ public class PlayerControllerPROF : MonoBehaviour
     {
         return facingDirection;
     }
-
     private void ChangeState(CharacterState state)
     {
         CurrentState = state;
