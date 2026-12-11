@@ -2,20 +2,29 @@ using UnityEngine;
 
 public class Skull : MonoBehaviour
 {
+    [Header("References")]
     public BoxCollider2D bc;
+    public Rigidbody2D rb;
+
+    [Header("Speed")]
     private Vector2 velocity;
     private float gravity;
     public float apexHeight = 3f;
     public float apexTime = 0.5f;
-    private bool isGrounded;
+    public float horizontalLaunchSpeed = 5f;
+    public float verticalLaunchSpeed;
 
     [Header("Ground Check")]
+    private bool isGrounded;
     public Vector2 groundCheckSize;
     public LayerMask groundCheckMask;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         bc = GetComponent<BoxCollider2D>();
+        rb = GetComponent<Rigidbody2D>();
+
+        verticalLaunchSpeed = 2 * apexHeight / apexTime;
         gravity = -2 * apexHeight / (Mathf.Pow(apexTime, 2));
     }
 
@@ -23,6 +32,19 @@ public class Skull : MonoBehaviour
     void Update()
     {
         GroundCheck();
+    }
+    private void FixedUpdate()
+    {
+        if(!isGrounded)
+        {
+            velocity.y += gravity * Time.fixedDeltaTime;
+        }
+        else
+        {
+            velocity.y = 0f;
+        }
+
+        rb.linearVelocity = velocity;
     }
     private void GroundCheck()
     {
@@ -32,9 +54,10 @@ public class Skull : MonoBehaviour
             0,
             groundCheckMask);
     }
-    private void OnTriggerEnter2D(Collider2D other)
-    {
 
+    public void LaunchUpdate()
+    {
+        velocity = new Vector2(horizontalLaunchSpeed, verticalLaunchSpeed);
     }
     private void OnDrawGizmos()
     {
