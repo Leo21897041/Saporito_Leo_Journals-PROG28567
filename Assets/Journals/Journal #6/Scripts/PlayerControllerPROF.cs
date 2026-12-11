@@ -15,7 +15,7 @@ public class PlayerControllerPROF : MonoBehaviour
     }
     public enum CharacterState
     {
-        idle, walking, jumping, dead, downAttack
+        idle, walking, jumping, dead, downAttack, sideAttack
     }
 
     [Header("References")]
