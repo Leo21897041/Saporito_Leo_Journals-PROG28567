@@ -4,6 +4,7 @@ using UnityEngine;
 public class AttackHitbox : MonoBehaviour
 {
     private BoxCollider2D attackHitbox;
+    public int direction;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -16,7 +17,16 @@ public class AttackHitbox : MonoBehaviour
         {
             Skull skullScript = collision.GetComponent<Skull>();
 
-            skullScript.LaunchUpdate();
+            if (gameObject.CompareTag("Left"))
+            {
+                direction = -1;
+            }
+            else
+            {
+                direction = 1;
+            }
+
+            skullScript.LaunchUpdate(direction);
         }
     }
 }

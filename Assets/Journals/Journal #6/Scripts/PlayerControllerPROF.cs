@@ -20,7 +20,8 @@ public class PlayerControllerPROF : MonoBehaviour
 
     [Header("References")]
     public Rigidbody2D body2D;
-    public GameObject attackHitbox;
+    public GameObject leftAttackHitbox;
+    public GameObject rightAttackHitbox;
 
     [Header("Horizontal")]
     public float maxSpeed;
@@ -111,7 +112,7 @@ public class PlayerControllerPROF : MonoBehaviour
         }
 
         //Jump Input
-        if (keyboard.spaceKey.wasPressedThisFrame)
+        if (keyboard.spaceKey.wasPressedThisFrame || keyboard.leftAltKey.wasPressedThisFrame)
         {
             isJumping = true;            
         }
@@ -148,7 +149,7 @@ public class PlayerControllerPROF : MonoBehaviour
         {
             ChangeState(CharacterState.idle);
         }
-        else if (isSideAttack && CurrentState != CharacterState.sideAttack)
+        else if (isSideAttack && CurrentState != CharacterState.sideAttack && isGrounded)
         {
             ChangeState(CharacterState.sideAttack);
         }
@@ -245,12 +246,22 @@ public class PlayerControllerPROF : MonoBehaviour
     
     public void EnableAttackHitbox()
     {
-        attackHitbox.SetActive(true);
+        if (facingDirection == FacingDirection.left)
+        {
+            leftAttackHitbox.SetActive(true);
+        }
+        else
+        {
+            rightAttackHitbox.SetActive(true);
+        }
     }
     public void DisableAttackHitbox()
     {
-        attackHitbox.SetActive(false);
-
+        leftAttackHitbox.SetActive(false);
+        rightAttackHitbox.SetActive(false);
+    }
+    public void ResetAttack()
+    {
         isSideAttack = false;
     }
     
