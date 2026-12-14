@@ -20,6 +20,8 @@ public class PlayerControllerPROF : MonoBehaviour
 
     [Header("References")]
     public Rigidbody2D body2D;
+    public GameObject leftAttackHitbox;
+    public GameObject rightAttackHitbox;
 
     [Header("Horizontal")]
     public float maxSpeed;
@@ -70,6 +72,9 @@ public class PlayerControllerPROF : MonoBehaviour
     private float bounceVelocity;
     public float apexHeightBounce = 3f;
     public float apexTimeBounce = 0.5f;
+
+    [Header("Side Attack")]
+    public bool isSideAttack;
     void Start()
     {
         body2D.gravityScale = 0f;
@@ -107,7 +112,7 @@ public class PlayerControllerPROF : MonoBehaviour
         }
 
         //Jump Input
-        if (keyboard.spaceKey.wasPressedThisFrame)
+        if (keyboard.spaceKey.wasPressedThisFrame || keyboard.leftAltKey.wasPressedThisFrame)
         {
             isJumping = true;            
         }
@@ -127,15 +132,26 @@ public class PlayerControllerPROF : MonoBehaviour
         {
             isDownAttack = false;
         }
+
+        //Side Attack Input
+        if(keyboard.leftCtrlKey.wasPressedThisFrame)
+        {
+            isSideAttack = true;
+            //ChangeState(CharacterState.sideAttack);
+        }
         #region
 
-        if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking && !isDownAttack)
+        if (isGrounded && playerInput.x != 0f && CurrentState != CharacterState.walking && !isDownAttack && !isSideAttack)
         {
             ChangeState(CharacterState.walking);
         }
-        else if (isGrounded && playerInput.x == 0f && CurrentState != CharacterState.idle && !isDownAttack)
+        else if (isGrounded && playerInput.x == 0f && CurrentState != CharacterState.idle && !isDownAttack && !isSideAttack)
         {
             ChangeState(CharacterState.idle);
+        }
+        else if (isSideAttack && CurrentState != CharacterState.sideAttack && isGrounded)
+        {
+            ChangeState(CharacterState.sideAttack);
         }
         else if (isDownAttack && CurrentState != CharacterState.downAttack)
         {
@@ -173,6 +189,11 @@ public class PlayerControllerPROF : MonoBehaviour
         if (isDownAttack && isGrounded)
         {
             DownAttack();
+        }
+
+        if (isSideAttack)
+        {
+            velocity.x = 0f;
         }
 
         body2D.linearVelocity = velocity;
@@ -221,6 +242,27 @@ public class PlayerControllerPROF : MonoBehaviour
     private void DownAttack()
     {
         velocity.y = bounceVelocity;
+    }
+    
+    public void EnableAttackHitbox()
+    {
+        if (facingDirection == FacingDirection.left)
+        {
+            leftAttackHitbox.SetActive(true);
+        }
+        else
+        {
+            rightAttackHitbox.SetActive(true);
+        }
+    }
+    public void DisableAttackHitbox()
+    {
+        leftAttackHitbox.SetActive(false);
+        rightAttackHitbox.SetActive(false);
+    }
+    public void ResetAttack()
+    {
+        isSideAttack = false;
     }
     
     private void CheckForGround()
